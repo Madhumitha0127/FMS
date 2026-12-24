@@ -19,8 +19,11 @@ async function createAndroidDriver() {
     'appium:deviceName': config.ANDROID_DEVICE_NAME,
     'appium:appPackage': config.ANDROID_APP_PACKAGE,
     'appium:appActivity': config.ANDROID_APP_ACTIVITY,
+    'appium:appWaitActivity': '*',
     'appium:noReset': false,
     'appium:newCommandTimeout': 180,
+    'appium:adbExecTimeout': 60000,
+    'appium:uiautomator2ServerInstallTimeout': 60000,
     'appium:autoGrantPermissions': true,
   };
 
