@@ -14,6 +14,10 @@
 website/vite.config.js
 website/vite.config.d.ts
 
+# Test suite reports & local env
+tests/reports/
+tests/.env
+
 # OS / editor files
 .DS_Store
 Thumbs.db

@@ -1,0 +1,21 @@
+{
+  "name": "fms-e2e-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "E2E (Selenium WebDriver + Appium), vulnerability, and load test suite for Find My Seat (Android + React + PHP).",
+  "scripts": {
+    "test:web": "node web/run-web.js",
+    "test:web:headed": "node web/run-web.js --headed",
+    "test:android": "node android/run-android.js",
+    "test:android:dry": "node android/run-android.js --dry-run",
+    "test:security": "node security/run-security.js",
+    "test:load": "node load/run-load.js",
+    "report:summary": "node build-summary.js",
+    "test:all": "node web/run-web.js && node android/run-android.js --allow-offline && node security/run-security.js && node load/run-load.js && node build-summary.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "selenium-webdriver": "^4.27.0",
+    "webdriverio": "^9.10.0"
+  }
+}
