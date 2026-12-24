@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardCornerRadius="16dp"
+    app:cardBackgroundColor="#E0F2FE"
+    android:layout_margin="8dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:minHeight="180dp">
+
+        <!-- Top Row: 3 seats -->
+        <TextView
+            android:id="@+id/seat0"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/seat_box_bg"
+            android:gravity="center"
+            android:textSize="9sp"
+            android:textColor="#000"
+            android:includeFontPadding="false"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="6sp"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginEnd="8dp"/>
+
+        <TextView
+            android:id="@+id/seat1"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/seat_box_bg"
+            android:gravity="center"
+            android:textSize="9sp"
+            android:textColor="#000"
+            android:includeFontPadding="false"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="6sp"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/seat0"
+            app:layout_constraintEnd_toStartOf="@+id/seat2"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"/>
+
+        <TextView
+            android:id="@+id/seat2"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/seat_box_bg"
+            android:gravity="center"
+            android:textSize="9sp"
+            android:textColor="#000"
+            android:includeFontPadding="false"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="6sp"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginStart="8dp"/>
+
+        <!-- Center Table Label -->
+        <TextView
+            android:id="@+id/tableNumber"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Table 1"
+            android:background="#B3E5FC"
+            android:paddingLeft="20dp"
+            android:paddingRight="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:textColor="#000000"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            app:layout_constraintTop_toBottomOf="@+id/seat0"
+            app:layout_constraintBottom_toTopOf="@+id/seat3"
+            app:layout_constraintStart_toEndOf="@+id/seat6"
+            app:layout_constraintEnd_toStartOf="@+id/seat7"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- Bottom Row: 3 seats -->
+        <TextView
+            android:id="@+id/seat3"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/seat_box_bg"
+            android:gravity="center"
+            android:textSize="9sp"
+            android:textColor="#000"
+            android:includeFontPadding="false"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="6sp"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginEnd="8dp"/>
+
+        <TextView
+            android:id="@+id/seat4"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/seat_box_bg"
+            android:gravity="center"
+            android:textSize="9sp"
+            android:textColor="#000"
+            android:includeFontPadding="false"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="6sp"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/seat3"
+            app:layout_constraintEnd_toStartOf="@+id/seat5"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"/>
+
+        <TextView
+            android:id="@+id/seat5"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/seat_box_bg"
+            android:gravity="center"
+            android:textSize="9sp"
+            android:textColor="#000"
+            android:includeFontPadding="false"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="6sp"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginStart="8dp"/>
+
+        <!-- Left Seat (rotated) -->
+        <TextView
+            android:id="@+id/seat6"
+            android:layout_width="56dp"
+            android:layout_height="52dp"
+            android:background="@drawable/seat_box_bg"
+            android:gravity="center"
+            android:textSize="8sp"
+            android:textColor="#000"
+            android:includeFontPadding="false"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="6sp"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            app:layout_constraintTop_toBottomOf="@+id/seat0"
+            app:layout_constraintBottom_toTopOf="@+id/seat3"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginEnd="8dp"/>
+
+        <!-- Right Seat (rotated) -->
+        <TextView
+            android:id="@+id/seat7"
+            android:layout_width="56dp"
+            android:layout_height="52dp"
+            android:background="@drawable/seat_box_bg"
+            android:gravity="center"
+            android:textSize="8sp"
+            android:textColor="#000"
+            android:includeFontPadding="false"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="6sp"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxLines="1"
+            app:layout_constraintTop_toBottomOf="@+id/seat2"
+            app:layout_constraintBottom_toTopOf="@+id/seat5"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginStart="8dp"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.cardview.widget.CardView>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <!-- App brand colors -->
+    <color name="color_primary">#4BB4E6</color>
+    <color name="color_secondary">#8FBFD6</color>
+    <!-- EditText/TextInput colors for Dark Mode -->
+    <color name="color_edittext_border">#4BB4E6</color>
+    <color name="color_edittext_text_light">@color/white</color>
+    <color name="color_edittext_text_dark">@color/white</color>
+    <color name="color_edittext_hint_light">#AAAAAA</color>
+    <color name="color_edittext_hint_dark">#AAAAAA</color>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Allow cleartext traffic for local/dev hosts (emulator and LAN) -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">192.168.1.100</domain>
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <domain includeSubdomains="true">10.99.255.146</domain>
+        <domain includeSubdomains="true">192.0.0.4</domain>
+        <domain includeSubdomains="true">10.202.143.146</domain>
+        <domain includeSubdomains="true">10.90.10.146</domain>
+        <domain includeSubdomains="true">10.91.131.146</domain>
+        <domain includeSubdomains="true">10.67.81.146</domain>
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+    </domain-config>
+
+    <!-- Default: disallow cleartext for all other hosts -->
+    <default-config cleartextTrafficPermitted="false" />
+</network-security-config>

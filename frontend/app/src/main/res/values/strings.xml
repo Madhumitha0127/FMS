@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FIND MY SEAT</string>
+    <string name="find_my_seat">Find My Seat</string>
+    <string name="find_my_seat_logo">Find my seat logo</string>
+    <string name="search_your_seat">Search Your Seat</string>
+    <string name="enter_roll_number">Enter Roll Number</string>
+    <string name="roll_number_hint">Roll Number</string>
+    <string name="instructions">Instructions</string>
+    <string name="instruction_1">• Enter your roll number to find your seat</string>
+    <string name="instruction_2">• Arrive 15 minutes before exam time</string>
+    <string name="instruction_3">• Bring your ID and admit card</string>
+    <string name="your_seat_assignment">Your Seat Assignment</string>
+    <string name="roll_number_label">Roll Number</string>
+    <string name="department_label">Department</string>
+    <string name="room_label">Room</string>
+    <string name="seat_no_label">Seat No</string>
+    <string name="download">Download</string>
+    <string name="share">Share</string>
+    <string name="student_name">xxx</string>
+    <string name="student_roll">21CS001</string>
+    <string name="student_email">abc@gmail.com</string>
+    <string name="student_department">Computer Science</string>
+    <string name="student_year">3rd Year</string>
+    <string name="close">Close</string>
+    <string name="welcome">Welcome👋</string>
+    <string name="faculty_email">Faculty@example.com</string>
+    <string name="profile_icon_desc">Profile Icon</string>
+    <string name="upload_csv_seating_data">Upload CSV Seating Data</string>
+    <string name="upload_icon_desc">Upload Icon</string>
+    <string name="drag_and_drop_csv">Drag &amp; Drop CSV file</string>
+    <string name="or">or</string>
+    <string name="browse_files">Browse Files</string>
+    <string name="enter_room_no">Enter Room No</string>
+    <string name="students_per_room_optional">Students per Room (Optional)</string>
+    <string name="generate_seats">Generate Seats</string>
+    <string name="change_file">Change File</string>
+    <string name="csv_content_desc">CSV file content</string>
+    <string name="drag_drop_browse_hint">Drag &amp; Drop CSV file\nor Tap to Browse</string>
+    <string name="room_no_hint">e.g., 201, 202</string>
+    <string name="students_per_room_hint">e.g., 30</string>
+    <string name="profile">Profile</string>
+    <string name="manage_your_account">Manage your account</string>
+    <string name="edit">Edit</string>
+    <string name="student">Student</string>
+    <string name="name">Name</string>
+    <string name="student_profile_picture">Student profile picture</string>
+    <string name="studentname">Studentname</string>
+    <string name="roll_number">Roll Number</string>
+    <string name="email">Email</string>
+    <string name="department">Department</string>
+    <string name="year">Year</string>
+    <string name="view_my_seat">View My Seat</string>
+    <string name="view_my_seat_icon">View my seat icon</string>
+    <string name="back_button_desc">Back Button</string>
+    <string name="faculty_member">Faculty Member</string>
+    <string name="faculty_name">Johnson</string>
+    <string name="teacher_email">teacher@example.com</string>
+    <string name="upload_data">Upload Data</string>
+    <string name="view_generated_seats">View Generated Seats</string>
+    <string name="save">Save</string>
+    <string name="home">Home</string>
+    <string name="logout">Logout</string>
+    <string name="generated_seats">Generated Seats</string>
+    <string name="exam_seating_arrangement">Exam seating arrangement</string>
+    <string name="date">07 Nov</string>
+    <string name="session">FN</string>
+    <string name="calendar_icon_desc">Calendar Icon</string>
+    <string name="forgot_password">Forgot Password</string>
+    <string name="profile_image_desc">Profile image</string>
+    <string name="upload_profile_image_desc">Upload profile image</string>
+    <string name="app_logo">App Logo</string>
+    <string name="premium_title">Find My Seat Premium</string>
+
+    <string-array name="sessions_array">
+        <item>Morning</item>
+        <item>Afternoon</item>
+    </string-array>
+
+</resources>

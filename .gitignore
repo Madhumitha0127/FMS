@@ -1,0 +1,19 @@
+# Android / Gradle build artifacts
+**/.gradle/
+**/build/
+**/.idea/
+**/local.properties
+*.iml
+*.keystore
+*.jks
+
+# Node / Vite web build artifacts
+**/node_modules/
+**/dist/
+**/*.tsbuildinfo
+website/vite.config.js
+website/vite.config.d.ts
+
+# OS / editor files
+.DS_Store
+Thumbs.db

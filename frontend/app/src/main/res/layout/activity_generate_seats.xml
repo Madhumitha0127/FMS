@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_faculty_gradient">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- TOP PROFILE CARD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="20dp"
+                android:background="@drawable/card_white_round"
+                android:gravity="center_vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/facultyName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Welcome back, Faculty"
+                        android:textColor="#000"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/facultySubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Ensuring fair and organized exam seating"
+                        android:textColor="#666"
+                        android:textSize="12sp"
+                        android:layout_marginTop="4dp" />
+
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/profileIcon"
+                    android:layout_width="45dp"
+                    android:layout_height="45dp"
+                    android:background="@drawable/circle_bg"
+                    android:contentDescription="@string/profile_icon_desc"
+                    android:padding="10dp"
+                    android:scaleType="centerCrop"
+                    android:adjustViewBounds="true" />
+
+            </LinearLayout>
+
+            <!-- UPLOAD CSV CARD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:background="@drawable/card_white_round"
+                android:layout_marginHorizontal="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/upload_csv_seating_data"
+                    android:textStyle="bold"
+                    android:textSize="18sp"
+                    android:textColor="#000"
+                    android:layout_marginBottom="12dp"/>
+
+                <!-- dotted upload box -->
+                <LinearLayout
+                    android:id="@+id/uploadBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="220dp"
+                    android:background="@drawable/dotted_box"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="12dp">
+
+                    <!-- initial hint (clickable) -->
+                    <TextView
+                        android:id="@+id/tvUploadHint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/drag_and_drop_csv"
+                        android:textAlignment="center"
+                        android:textColor="#444"
+                        android:padding="8dp"/>
+
+                    <!-- filename displayed INSIDE the box after selection -->
+                    <TextView
+                        android:id="@+id/tvSelectedFileName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAlignment="center"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="#000"
+                        android:padding="8dp"
+                        android:visibility="gone"/>
+                </LinearLayout>
+
+                <!-- Change file label BELOW the box -->
+                <TextView
+                    android:id="@+id/tvChangeFile"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/browse_files"
+                    android:textSize="16sp"
+                    android:textColor="#4BB4E6"
+                    android:textStyle="bold"
+                    android:layout_marginTop="10dp" />
+
+                <!-- small preview / metadata below filename (optional) -->
+                <TextView
+                    android:id="@+id/tvCsvPreviewBelow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="12dp"
+                    android:layout_marginTop="8dp"
+                    android:background="#F2FBFF"
+                    android:visibility="gone"/>
+
+            </LinearLayout>
+
+            <!-- ROOM INPUT -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/card_white_round"
+                android:padding="20dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginHorizontal="20dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/enter_room_no"
+                    android:textColor="#000"
+                    android:textSize="14sp"/>
+
+                <EditText
+                    android:id="@+id/roomNo"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:background="@drawable/input_field_light"
+                    android:hint="@string/room_no_hint"
+                    android:paddingLeft="15dp"
+                    android:layout_marginTop="10dp"
+                    android:inputType="text"
+                    android:digits="0123456789,"
+                    android:textColor="#000"
+                    android:textColorHint="#999"/>
+            </LinearLayout>
+
+            <!-- GENERATE BUTTON -->
+            <Button
+                android:id="@+id/btnGenerate"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:text="@string/generate_seats"
+                android:textColor="#fff"
+                android:textStyle="bold"
+                android:backgroundTint="#7DD3FC"
+                android:layout_marginTop="30dp"
+                android:layout_marginLeft="30dp"
+                android:layout_marginRight="30dp"
+                android:layout_marginBottom="15dp"/>
+
+            
+
+
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/bottom_nav"/>
+
+</LinearLayout>

@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#DFF4FF"
+    android:orientation="vertical">
+
+    <!-- Scrollable Content -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- HEADER -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="20dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/adminWelcomeText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Welcome, Faculty"
+                        android:textColor="#1A1A1A"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/adminEmail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Faculty@findmyseat.com"
+                        android:textColor="#757575"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    app:cardCornerRadius="30dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="#E0F2FF">
+
+                    <ImageView
+                        android:id="@+id/profileIcon"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/baseline_account_circle_24"
+                        android:scaleType="centerCrop" />
+
+                </androidx.cardview.widget.CardView>
+                
+            </RelativeLayout>
+
+            <!-- MAIN CARD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/white_card"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="25dp"
+                    android:text="Select Room Number"
+                    android:textColor="#1A1A1A"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <!-- ROOM GRID -->
+                <GridLayout
+                    android:id="@+id/roomGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:alignmentMode="alignMargins"
+                    android:columnCount="4"
+                    android:rowCount="6">
+
+                    <!-- Room Buttons -->
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="201" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="202" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="203" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="204" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="205" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="206" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="207" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="208" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="301" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="302" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="303" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="304" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="305" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="306" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="307" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="308" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="401" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="402" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="403" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="404" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="405" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="406" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="407" />
+                    <TextView style="@style/RoomButtonStyle" android:background="@drawable/rounded_button" android:text="408" />
+
+                </GridLayout>
+
+                <!-- BACK BUTTON -->
+                <Button
+                    android:id="@+id/btnBack"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:layout_marginTop="30dp"
+                    android:background="@drawable/back_btn_bg"
+                    android:text="Back"
+                    android:textAllCaps="false"
+                    android:textColor="#555555"
+                    android:textSize="16sp"
+                    app:backgroundTint="@null" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- BOTTOM NAVIGATION -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="70dp"
+        android:orientation="horizontal"
+        android:weightSum="3"
+        android:background="#FFF"
+        android:padding="10dp"
+        android:elevation="10dp">
+
+        <LinearLayout
+            android:id="@+id/navHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@drawable/baseline_home_24"
+                app:tint="#4BB4E6" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Home"
+                android:textColor="#4BB4E6"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navProfile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@drawable/baseline_account_box_24"
+                app:tint="#4BB4E6" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Profile"
+                android:textSize="12sp"
+                android:textColor="#4BB4E6" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navLogout"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@drawable/baseline_logout_24"
+                app:tint="#4BB4E6" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Logout"
+                android:textSize="12sp"
+                android:textColor="#4BB4E6" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="department_list">
+        <item>Select Department</item>
+        <item>BCOM</item>
+        <item>MCA</item>
+        <item>BBA</item>
+        <item>BSC</item>
+        <item>BCA</item>
+        <item>BCOM GEN</item>
+        <item>BCOM HON</item>
+    </string-array>
+</resources>

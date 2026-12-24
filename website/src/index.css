@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+    min-height: 100%;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-brand-primary/50 ring-offset-2 ring-offset-white;
+  }
+}
+
+@layer utilities {
+  .bg-findseat-gradient {
+    background: linear-gradient(180deg, #dff4ff 0%, #c6ecff 52%, #e8f7ff 100%);
+  }
+
+  .bg-splash-gradient {
+    background: linear-gradient(180deg, #b3e7ff 0%, #cfefff 60%, #e6f7ff 100%);
+  }
+
+  .bg-auth-gradient {
+    background: linear-gradient(160deg, #c6ecff 0%, #dff4ff 55%, #f0f9ff 100%);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: #eef6fb;
+    border-radius: 9999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #9ccae0;
+    border-radius: 9999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: #4bb4e6;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-break-after {
+    break-after: page;
+    page-break-after: always;
+  }
+}

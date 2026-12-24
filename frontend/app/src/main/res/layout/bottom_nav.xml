@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="70dp"
+    android:orientation="horizontal"
+    android:weightSum="3"
+    android:background="#FFFFFF"
+    android:padding="10dp"
+    android:elevation="10dp">
+
+    <!-- HOME -->
+    <LinearLayout
+        android:id="@+id/navHome"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:foreground="@null"
+        android:background="@android:color/transparent"
+        android:clickable="true">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@drawable/baseline_home_24"
+            app:tint="#4BB4E6"
+            android:clickable="false"
+            android:focusable="false"
+            android:duplicateParentState="true"
+            android:background="@null"
+            android:foreground="@null" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Home"
+            android:textColor="#4BB4E6"
+            android:textSize="12sp"
+            android:clickable="false"
+            android:focusable="false"
+            android:duplicateParentState="true"
+            android:background="@null"
+            android:foreground="@null" />
+    </LinearLayout>
+
+    <!-- PROFILE -->
+    <LinearLayout
+        android:id="@+id/navProfile"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:foreground="@null"
+        android:background="@android:color/transparent"
+        android:clickable="true">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@drawable/baseline_account_box_24"
+            app:tint="#4BB4E6"
+            android:clickable="false"
+            android:focusable="false"
+            android:duplicateParentState="true"
+            android:background="@null"
+            android:foreground="@null" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Profile"
+            android:textSize="12sp"
+            android:textColor="#4BB4E6"
+            android:clickable="false"
+            android:focusable="false"
+            android:duplicateParentState="true"
+            android:background="@null"
+            android:foreground="@null" />
+    </LinearLayout>
+
+    <!-- LOGOUT -->
+    <LinearLayout
+        android:id="@+id/navLogout"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:foreground="@null"
+        android:background="@android:color/transparent"
+        android:clickable="true">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@drawable/baseline_logout_24"
+            app:tint="#4BB4E6"
+            android:clickable="false"
+            android:focusable="false"
+            android:duplicateParentState="true"
+            android:background="@null"
+            android:foreground="@null" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Logout"
+            android:textSize="12sp"
+            android:textColor="#4BB4E6"
+            android:clickable="false"
+            android:focusable="false"
+            android:duplicateParentState="true"
+            android:background="@null"
+            android:foreground="@null" />
+    </LinearLayout>
+
+</LinearLayout>

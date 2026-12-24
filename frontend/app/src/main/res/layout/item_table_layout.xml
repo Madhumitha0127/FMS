@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_margin="12dp"
+    android:background="@drawable/rounded_bg_light_grey"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/tvTableName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Table 1"
+        android:gravity="center"
+        android:layout_marginBottom="16dp"
+        android:textColor="#00BCD4"
+        android:textStyle="bold"
+        android:textSize="16sp"/>
+
+    <GridLayout
+        android:id="@+id/gridLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="3"
+        android:rowCount="2"
+        android:columnOrderPreserved="false">
+
+        <!-- Seats will be added here dynamically -->
+
+    </GridLayout>
+
+</LinearLayout>

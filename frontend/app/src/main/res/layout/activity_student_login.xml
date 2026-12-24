@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#CFEFFF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Icon -->
+        <LinearLayout
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:background="@drawable/circle_bg"
+            android:gravity="center"
+            android:layout_gravity="center"
+            android:layout_marginTop="40dp">
+
+            <ImageView
+                android:layout_width="55dp"
+                android:layout_height="55dp"
+                android:src="@drawable/student_icon" />
+        </LinearLayout>
+
+        <!-- Title -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Student Login"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:textSize="22sp"
+            android:layout_gravity="center"
+            android:paddingTop="18dp" />
+
+        <!-- Subtitle -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Find your exam seat"
+            android:textColor="#555555"
+            android:textSize="14sp"
+            android:layout_gravity="center"
+            android:paddingBottom="22dp" />
+
+        <!-- Label Roll Number -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Roll Number"
+            android:textColor="#2D3A4A"
+            android:textSize="14sp"
+            android:layout_marginBottom="6dp" />
+
+        <!-- Roll Number EditText -->
+        <EditText
+            android:id="@+id/etRoll"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Roll Number"
+            android:paddingLeft="20dp"
+            android:background="@drawable/input_round_bg"
+            android:textColor="#000000"
+            android:textColorHint="#DDEBF5"
+            android:textSize="16sp"
+            android:inputType="number"
+            android:digits="0123456789"
+            android:layout_marginBottom="20dp" />
+
+        <!-- Label Password -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Password"
+            android:textColor="#2D3A4A"
+            android:textSize="14sp"
+            android:layout_marginBottom="6dp" />
+
+        <!-- Password with SHOW -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:background="@drawable/input_round_bg"
+            android:layout_marginBottom="5dp">
+
+            <EditText
+                android:id="@+id/etPassword"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:hint="Enter your password"
+                android:inputType="textPassword"
+                android:paddingLeft="20dp"
+                android:paddingRight="60dp"
+                android:textColor="#000"
+                android:textColorHint="#DDEBF5"
+                android:textSize="16sp"
+                android:gravity="start|center_vertical" />
+
+            <TextView
+                android:id="@+id/showPassword"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SHOW"
+                android:textColor="#1EA9DD"
+                android:textStyle="bold"
+                android:textSize="13sp"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"
+                android:layout_marginRight="14dp" />
+        </RelativeLayout>
+
+        <!-- Forgot password (LEFT SIDE) -->
+        <TextView
+            android:id="@+id/tvForgot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Forgot password?"
+            android:textColor="#00A0FF"
+            android:textSize="14sp"
+            android:gravity="start"
+            android:layout_marginTop="8dp"
+            android:layout_gravity="start" />
+
+        <!-- Login Button -->
+        <Button
+            android:id="@+id/btnLogin"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:text="Login"
+            android:textColor="@android:color/white"
+            android:backgroundTint="#7DD3FC"
+            android:layout_marginTop="22dp" />
+
+        <!-- New here? Sign up now (LEFT SIDE) -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="start"
+            android:layout_gravity="start"
+            android:paddingTop="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="New here? "
+                android:textColor="#000000"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvSignup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Sign up now"
+                android:textColor="#00A0FF"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>
