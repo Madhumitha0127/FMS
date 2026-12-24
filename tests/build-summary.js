@@ -19,63 +19,116 @@ const android = readJson('android/android-e2e-results.json');
 const security = readJson('security/security-results.json');
 const load = readJson('load/load-results.json');
 
-const cardHtml = (title, href, body) => `
-  <div class="card">
-    <h2>${escapeHtml(title)}</h2>
-    ${body}
-    <p style="margin-top:14px;"><a href="${escapeHtml(href)}">Open detailed report &rarr;</a></p>
-  </div>`;
+const suites = [
+  { name: 'Appium', data: android, href: 'android/android-e2e-report.html' },
+  { name: 'Selenium', data: web, href: 'web/web-e2e-report.html' },
+  { name: 'Load', data: load, href: 'load/load-report.html' },
+  { name: 'Security', data: security, href: 'security/security-report.html' },
+];
 
-const webBody = web
-  ? `<p class="stat"><span class="pass">${web.passed}</span> / ${web.total} passed &bull; <span class="fail">${web.failed} failed</span> &bull; ${web.skipped} skipped</p><p class="meta">Pass rate (executed): ${web.passRate}% &bull; ${(web.durationMs / 1000).toFixed(1)}s</p>`
-  : '<p class="meta">No report generated yet.</p>';
+const totalDesigned = suites.reduce((s, x) => s + (x.data?.total ?? 0), 0);
+const totalPassed = suites.reduce((s, x) => s + (x.data?.passed ?? 0), 0);
+const totalFailed = suites.reduce((s, x) => s + (x.data?.failed ?? 0), 0);
+const totalSkipped = suites.reduce((s, x) => s + (x.data?.skipped ?? 0), 0);
+const totalBlocked = 0;
+const totalExecuted = totalPassed + totalFailed;
+const passRate = totalExecuted > 0 ? ((totalPassed / totalExecuted) * 100).toFixed(2) : '0.00';
 
-const androidBody = android
-  ? `<p class="stat"><span class="pass">${android.passed}</span> / ${android.total} passed &bull; <span class="fail">${android.failed} failed</span> &bull; <span class="skip">${android.skipped} skipped</span></p><p class="meta">Pass rate (executed): ${android.passRate}% &bull; ${(android.durationMs / 1000).toFixed(1)}s</p>`
-  : '<p class="meta">No report generated yet.</p>';
+// Exact Markdown table format for GitHub Actions Summary ($GITHUB_STEP_SUMMARY)
+const markdown = [
+  '## Find My Seat — Master Test Report',
+  '',
+  '| Metric | Value |',
+  '|---|---|',
+  `| Total Unique Designed | ${totalDesigned} |`,
+  `| Executed | ${totalExecuted} |`,
+  `| Passed | ${totalPassed} |`,
+  `| Failed | ${totalFailed} |`,
+  `| Blocked | ${totalBlocked} |`,
+  `| Skipped | ${totalSkipped} |`,
+  `| Pass Rate | ${passRate}% |`,
+  '',
+  '### Suite Breakdown',
+  '',
+  '| Suite | Total | Passed | Failed | Blocked | Skipped |',
+  '|---|---|---|---|---|---|',
+  ...suites.map(
+    (s) =>
+      `| ${s.name} | ${s.data?.total ?? 0} | ${s.data?.passed ?? 0} | ${s.data?.failed ?? 0} | 0 | ${s.data?.skipped ?? 0} |`
+  ),
+  '',
+  '> Downloadable Excel Master Report: **FMS-Master-Test-Report.xlsx** (artifact: `fms-master-excel-report`)',
+].join('\n');
 
-const secBody = security
-  ? `<p class="stat">${security.findings.length} findings (<span class="fail">${security.counts.CRITICAL || 0} Critical</span>, <span class="fail">${security.counts.HIGH || 0} High</span>, <span class="skip">${security.counts.MEDIUM || 0} Medium</span>, ${security.counts.LOW || 0} Low)</p><p class="meta">Checks run: ${security.checksRun}</p>`
-  : '<p class="meta">No report generated yet.</p>';
+console.log('\n' + markdown + '\n');
 
-const loadBody = load
-  ? `<p class="stat">${load.overall.totalRequests} requests &bull; ${load.overall.avgRps.toFixed(1)} RPS avg &bull; ${load.overall.errorRate.toFixed(2)}% errors</p><p class="meta">${load.scenarios.length} endpoints tested</p>`
-  : '<p class="meta">No report generated yet.</p>';
+// Write directly to GitHub Actions Job Summary tab if running in CI
+if (process.env.GITHUB_STEP_SUMMARY) {
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown + '\n', 'utf8');
+}
+
+// Styled HTML summary matching exact same table format
+const suiteRowsHtml = suites
+  .map(
+    (s) => `
+    <tr>
+      <td><a href="${escapeHtml(s.href)}">${escapeHtml(s.name)}</a></td>
+      <td class="num">${s.data?.total ?? 0}</td>
+      <td class="num pass">${s.data?.passed ?? 0}</td>
+      <td class="num fail">${s.data?.failed ?? 0}</td>
+      <td class="num">0</td>
+      <td class="num skip">${s.data?.skipped ?? 0}</td>
+    </tr>`
+  )
+  .join('');
 
 const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>FMS Full Test Suite Summary</title>
+<title>Find My Seat — Master Test Report</title>
 <style>
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#f0f8ff; color:#0a2540; padding:28px; }
-  .wrap { max-width:1100px; margin:0 auto; }
-  .hero { background:linear-gradient(135deg,#0a2540,#1f87ba); color:#fff; padding:26px 30px; border-radius:16px; margin-bottom:22px; }
-  .hero h1 { margin:0 0 6px; font-size:26px; }
-  .hero p { margin:0; opacity:.88; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
-  .card { background:#fff; border-radius:14px; padding:20px; box-shadow:0 2px 10px rgba(10,37,64,.08); }
-  .card h2 { margin:0 0 10px; font-size:17px; }
-  .stat { font-size:16px; font-weight:600; margin:0 0 6px; }
-  .meta { font-size:13px; color:#5f6a7a; margin:0; }
-  .pass { color:#0d9488; } .fail { color:#dc2626; } .skip { color:#d97706; }
-  a { color:#1f87ba; font-weight:600; text-decoration:none; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#0d1117; color:#e6edf3; padding:28px; }
+  .wrap { max-width:960px; margin:0 auto; }
+  h1 { margin:0 0 18px; font-size:26px; }
+  h2 { margin:28px 0 12px; font-size:20px; }
+  table { width:100%; border-collapse:collapse; margin-bottom:14px; font-size:14px; }
+  th, td { border:1px solid #30363d; padding:10px 14px; text-align:left; }
+  th { background:#161b22; font-weight:600; }
+  tr:nth-child(even) td { background:#11161d; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .pass { color:#3fb950; font-weight:600; }
+  .fail { color:#f85149; font-weight:600; }
+  .skip { color:#d29922; font-weight:600; }
+  a { color:#58a6ff; text-decoration:none; font-weight:600; }
   a:hover { text-decoration:underline; }
+  .meta { color:#8b949e; font-size:13px; margin-top:14px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hero">
-    <h1>Find My Seat — Full QA Summary</h1>
-    <p>Selenium Web E2E (400) &bull; Appium Android E2E (400) &bull; Security Audit &bull; Load Test &bull; Generated ${escapeHtml(new Date().toISOString())}</p>
-  </div>
-  <div class="grid">
-    ${cardHtml('Web E2E (Selenium)', 'web/web-e2e-report.html', webBody)}
-    ${cardHtml('Android E2E (Appium)', 'android/android-e2e-report.html', androidBody)}
-    ${cardHtml('Vulnerability & Security', 'security/security-report.html', secBody)}
-    ${cardHtml('Load & Performance', 'load/load-report.html', loadBody)}
-  </div>
+  <h1>Find My Seat — Master Test Report</h1>
+  <table>
+    <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
+    <tbody>
+      <tr><td>Total Unique Designed</td><td class="num">${totalDesigned}</td></tr>
+      <tr><td>Executed</td><td class="num">${totalExecuted}</td></tr>
+      <tr><td>Passed</td><td class="num pass">${totalPassed}</td></tr>
+      <tr><td>Failed</td><td class="num fail">${totalFailed}</td></tr>
+      <tr><td>Blocked</td><td class="num">0</td></tr>
+      <tr><td>Skipped</td><td class="num skip">${totalSkipped}</td></tr>
+      <tr><td>Pass Rate</td><td class="num">${passRate}%</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Suite Breakdown</h2>
+  <table>
+    <thead><tr><th>Suite</th><th class="num">Total</th><th class="num">Passed</th><th class="num">Failed</th><th class="num">Blocked</th><th class="num">Skipped</th></tr></thead>
+    <tbody>${suiteRowsHtml}</tbody>
+  </table>
+
+  <p class="meta">Excel Master Report: <a href="FMS-Master-Test-Report.xlsx">FMS-Master-Test-Report.xlsx</a> &bull; Generated ${escapeHtml(new Date().toISOString())}</p>
 </div>
 </body>
 </html>`;
@@ -85,6 +138,6 @@ const outPath = path.join(REPORTS_DIR, 'summary.html');
 fs.writeFileSync(outPath, html, 'utf8');
 console.log(`Combined summary written to: ${outPath}`);
 
-updateMasterExcel({ trigger: 'summary-build' })
+updateMasterExcel({ trigger: 'consolidate' })
   .then((xlsxPath) => console.log(`Master Excel report updated: ${xlsxPath}`))
   .catch((err) => console.error('Failed to update Master Excel report:', err));

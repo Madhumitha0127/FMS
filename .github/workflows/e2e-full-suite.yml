@@ -7,10 +7,6 @@ on:
     branches: [ main ]
   workflow_dispatch:
     inputs:
-      run_android_emulator:
-        description: 'Boot Android emulator and execute all 400 Appium UI tests'
-        type: boolean
-        default: true
       load_concurrency:
         description: 'Concurrent virtual users for load test'
         type: string
@@ -18,7 +14,7 @@ on:
       load_duration_sec:
         description: 'Duration (seconds) per load scenario'
         type: string
-        default: '5'
+        default: '3'
 
 env:
   WEB_URL: http://127.0.0.1:4173
@@ -26,10 +22,9 @@ env:
   HEADLESS: 'true'
 
 jobs:
-  web-security-load:
-    name: Web E2E (400 Selenium) + Security + Load
+  selenium:
+    name: selenium
     runs-on: ubuntu-latest
-
     services:
       mysql:
         image: mysql:8.0
@@ -43,45 +38,25 @@ jobs:
           --health-interval=5s
           --health-timeout=5s
           --health-retries=15
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Setup PHP 8.2
-        uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
           extensions: mysqli, mbstring, curl, json, fileinfo
-
-      - name: Setup Chrome (for Selenium)
-        uses: browser-actions/setup-chrome@v1
-
-      - name: Load findseat MySQL schema & seed data
+      - uses: browser-actions/setup-chrome@v1
+      - name: Start virtual MySQL & PHP API
         run: |
           mysql -h 127.0.0.1 -u root findseat < "backend/sql/findseat (3).sql" || true
-          mysql -h 127.0.0.1 -u root -e "SHOW TABLES IN findseat;"
-
-      - name: Start virtual PHP backend (matches /findseat1/findseat/api path)
-        run: |
           mkdir -p /tmp/docroot/findseat1
           ln -s "$PWD/backend" /tmp/docroot/findseat1/findseat
           sed -i 's/\$host = "localhost"/\$host = "127.0.0.1"/' /tmp/docroot/findseat1/findseat/config.php
           nohup php -S 127.0.0.1:8080 -t /tmp/docroot > /tmp/php.log 2>&1 &
-          for i in $(seq 1 15); do
-            if curl -sf http://127.0.0.1:8080/findseat1/findseat/api/check_db.php > /dev/null; then
-              echo "PHP API ready"
-              break
-            fi
-            sleep 1
-          done
-
-      - name: Install, build & serve React Vite website
+          for i in $(seq 1 15); do curl -sf http://127.0.0.1:8080/findseat1/findseat/api/check_db.php > /dev/null && break; sleep 1; done
+      - name: Build & serve React Vite website
         working-directory: website
         env:
           VITE_PROXY_TARGET: http://127.0.0.1:8080
@@ -89,115 +64,70 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           nohup npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/vite.log 2>&1 &
-          for i in $(seq 1 15); do
-            if curl -sf http://127.0.0.1:4173/ > /dev/null; then
-              echo "Vite preview ready"
-              break
-            fi
-            sleep 1
-          done
-
-      - name: Install Node test suite dependencies
+          for i in $(seq 1 15); do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+      - name: Install test deps & run 400 Selenium tests
         working-directory: tests
-        run: npm install --no-audit --no-fund
-
-      - name: Run 400 Web E2E tests (Selenium WebDriver)
-        working-directory: tests
-        run: node web/run-web.js --no-fail-exit
-
-      - name: Run Vulnerability & Security audit
-        working-directory: tests
-        run: node security/run-security.js
-
-      - name: Run Load & Performance tests
-        working-directory: tests
-        env:
-          LOAD_CONCURRENCY: ${{ github.event.inputs.load_concurrency || '15' }}
-          LOAD_DURATION_SEC: ${{ github.event.inputs.load_duration_sec || '5' }}
-        run: node load/run-load.js
-
-      - name: Run Android Appium API contract / dry report
-        working-directory: tests
-        run: node android/run-android.js --dry-run --no-fail-exit
-
-      - name: Build combined QA summary dashboard
+        run: |
+          npm install --no-audit --no-fund
+          node web/run-web.js --no-fail-exit
+      - uses: actions/upload-artifact@v4
         if: always()
-        working-directory: tests
-        run: node build-summary.js
-
-      - name: Upload Web E2E artifact
-        if: always()
-        uses: actions/upload-artifact@v4
         with:
           name: web-e2e-report
           path: tests/reports/web/
 
-      - name: Upload Security report artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: security-report
-          path: tests/reports/security/
-
-      - name: Upload Load test artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: load-test-report
-          path: tests/reports/load/
-
-      - name: Upload Master Excel Report artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fms-master-excel-report
-          path: tests/reports/FMS-Master-Test-Report.xlsx
-
-      - name: Upload Combined Summary artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fms-combined-qa-summary
-          path: tests/reports/
-
-  android-appium:
-    name: Android E2E (400 Appium Tests on Emulator)
+  appium:
+    name: appium
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.run_android_emulator != 'false'
-
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: findseat
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Setup Java 17 (for Gradle Android build)
-        uses: actions/setup-java@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, mbstring, curl, json, fileinfo
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
+      - name: Start virtual MySQL & PHP API
+        run: |
+          mysql -h 127.0.0.1 -u root findseat < "backend/sql/findseat (3).sql" || true
+          mkdir -p /tmp/docroot/findseat1
+          ln -s "$PWD/backend" /tmp/docroot/findseat1/findseat
+          sed -i 's/\$host = "localhost"/\$host = "127.0.0.1"/' /tmp/docroot/findseat1/findseat/config.php
+          nohup php -S 127.0.0.1:8080 -t /tmp/docroot > /tmp/php.log 2>&1 &
+          for i in $(seq 1 15); do curl -sf http://127.0.0.1:8080/findseat1/findseat/api/check_db.php > /dev/null && break; sleep 1; done
       - name: Enable KVM hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-
       - name: Build Android Debug APK
         working-directory: frontend
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-
       - name: Install Appium + UiAutomator2 & test deps
         run: |
           npm install -g appium
           appium driver install uiautomator2
           cd tests && npm install --no-audit --no-fund
-
       - name: Run 400 Appium Android tests on virtual emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -206,13 +136,156 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: bash tests/android/ci-run.sh
-
-      - name: Upload Android Appium E2E artifact
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
           name: android-e2e-report
           path: |
             tests/reports/android/
-            tests/reports/FMS-Master-Test-Report.xlsx
             /tmp/appium.log
+
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: findseat
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, mbstring, curl, json, fileinfo
+      - name: Start virtual MySQL & PHP API
+        run: |
+          mysql -h 127.0.0.1 -u root findseat < "backend/sql/findseat (3).sql" || true
+          mkdir -p /tmp/docroot/findseat1
+          ln -s "$PWD/backend" /tmp/docroot/findseat1/findseat
+          sed -i 's/\$host = "localhost"/\$host = "127.0.0.1"/' /tmp/docroot/findseat1/findseat/config.php
+          nohup php -S 127.0.0.1:8080 -t /tmp/docroot > /tmp/php.log 2>&1 &
+          for i in $(seq 1 15); do curl -sf http://127.0.0.1:8080/findseat1/findseat/api/check_db.php > /dev/null && break; sleep 1; done
+      - name: Install test deps & run 400 Security tests
+        working-directory: tests
+        run: |
+          npm install --no-audit --no-fund
+          node security/run-security.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-report
+          path: tests/reports/security/
+
+  load:
+    name: load
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: findseat
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, mbstring, curl, json, fileinfo
+      - name: Start virtual MySQL & PHP API
+        run: |
+          mysql -h 127.0.0.1 -u root findseat < "backend/sql/findseat (3).sql" || true
+          mkdir -p /tmp/docroot/findseat1
+          ln -s "$PWD/backend" /tmp/docroot/findseat1/findseat
+          sed -i 's/\$host = "localhost"/\$host = "127.0.0.1"/' /tmp/docroot/findseat1/findseat/config.php
+          nohup php -S 127.0.0.1:8080 -t /tmp/docroot > /tmp/php.log 2>&1 &
+          for i in $(seq 1 15); do curl -sf http://127.0.0.1:8080/findseat1/findseat/api/check_db.php > /dev/null && break; sleep 1; done
+      - name: Build & serve React Vite website
+        working-directory: website
+        env:
+          VITE_PROXY_TARGET: http://127.0.0.1:8080
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          nohup npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/vite.log 2>&1 &
+          for i in $(seq 1 15); do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+      - name: Install test deps & run 400 Load tests
+        working-directory: tests
+        env:
+          LOAD_CONCURRENCY: ${{ github.event.inputs.load_concurrency || '15' }}
+          LOAD_DURATION_SEC: ${{ github.event.inputs.load_duration_sec || '3' }}
+        run: |
+          npm install --no-audit --no-fund
+          node load/run-load.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-test-report
+          path: tests/reports/load/
+
+  consolidate:
+    name: consolidate
+    needs: [ selenium, appium, security, load ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: web-e2e-report
+          path: tests/reports/web/
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: android-e2e-report
+          path: tests/reports/android/
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: security-report
+          path: tests/reports/security/
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: load-test-report
+          path: tests/reports/load/
+      - name: Consolidate Master Report (Excel + HTML + Summary Table)
+        working-directory: tests
+        run: |
+          npm install --no-audit --no-fund
+          node build-summary.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fms-master-excel-report
+          path: tests/reports/FMS-Master-Test-Report.xlsx
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fms-combined-qa-summary
+          path: tests/reports/

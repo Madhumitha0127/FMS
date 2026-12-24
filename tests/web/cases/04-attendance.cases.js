@@ -114,12 +114,12 @@ function getAttendanceCases(ctx) {
         await openAsFaculty('/faculty/absentees');
         await ctx.driver.executeScript(
           `localStorage.setItem('findseat_absentee_records', JSON.stringify([{
-            id: 'abs-1', roomNo: '305', date: '24/12/2026', session: 'FN',
-            absentRolls: ['23MCA099'], totalAssigned: 32, presentCount: 31, createdAt: new Date().toISOString()
+            id: 'abs-1', room: '305', examDate: '24/12/2026', session: 'FN',
+            absentRollNumbers: ['23MCA099'], totalAssigned: 32, presentCount: 31, absentCount: 1, createdAt: new Date().toISOString()
           }]));`
         );
         await ctx.driver.navigate().refresh();
-        await ctx.driver.sleep(150);
+        await ctx.driver.sleep(200);
         const body = await ctx.driver.findElement(By.tagName('body')).getText();
         if (i === 3) assert.ok(body.includes('305'));
         else if (i === 4) assert.ok(body.includes('23MCA099') || body.includes('305'));
@@ -128,12 +128,12 @@ function getAttendanceCases(ctx) {
         await openAsFaculty('/faculty/absentees');
         await ctx.driver.executeScript(
           `localStorage.setItem('findseat_absentee_records', JSON.stringify([
-            { id:'a1', roomNo:'201', date:'24/12/2026', session:'FN', absentRolls:['23MCA001'], totalAssigned:32, presentCount:31, createdAt:new Date().toISOString() },
-            { id:'a2', roomNo:'402', date:'24/12/2026', session:'AN', absentRolls:['23BCA012'], totalAssigned:30, presentCount:29, createdAt:new Date().toISOString() }
+            { id:'a1', room:'201', examDate:'24/12/2026', session:'FN', absentRollNumbers:['23MCA001'], totalAssigned:32, presentCount:31, absentCount:1, createdAt:new Date().toISOString() },
+            { id:'a2', room:'402', examDate:'24/12/2026', session:'AN', absentRollNumbers:['23BCA012'], totalAssigned:30, presentCount:29, absentCount:1, createdAt:new Date().toISOString() }
           ]));`
         );
         await ctx.driver.navigate().refresh();
-        await ctx.driver.sleep(150);
+        await ctx.driver.sleep(200);
         const body = await ctx.driver.findElement(By.tagName('body')).getText();
         assert.ok(body.includes('201') && body.includes('402'));
       } else if (i === 6) {

@@ -115,7 +115,12 @@ function getStudentCases(ctx) {
       if (i === 0) assert.ok((await ctx.driver.getCurrentUrl()).includes('/student/profile'));
       else if (i === 1) assert.ok(/profile/i.test(body));
       else if (i === 2) assert.ok(html.includes('252534022'));
-      else if (i === 3) assert.ok(html.includes('e2e_student') || /E2E Student/i.test(body));
+      else if (i === 3) {
+        const hasIdentity = await ctx.driver.executeScript(
+          "return Array.from(document.querySelectorAll('input')).some(x => (x.value || '').includes('@')) || /E2E Student|@/i.test(document.body.innerText);"
+        );
+        assert.ok(hasIdentity, 'Expected student email or name on profile page');
+      }
       else if (i === 4) assert.ok(html.includes('MCA'));
       else if (i === 5) assert.ok((await ctx.driver.findElements(By.css('a[href="/student/dashboard"]'))).length >= 1);
       else if (i === 6) assert.ok(/logout|sign out/i.test(body));

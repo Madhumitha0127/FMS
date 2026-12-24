@@ -8,7 +8,7 @@ function getAuthCases(ctx) {
 
   const open = async (route) => {
     await ctx.driver.get(`${ctx.webUrl}${route}`);
-    await ctx.driver.sleep(120);
+    await ctx.driver.sleep(250);
   };
 
   const clearAndType = async (el, val) => {

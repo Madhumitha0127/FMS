@@ -40,7 +40,7 @@ function statusColors(val) {
   return { bg: 'FFF1F5F9', fg: 'FF475569' };
 }
 
-function addCaseSheet(wb, sheetName, data) {
+function addCaseSheet(wb, sheetName, data, headerColor = 'FF1F87BA') {
   const ws = wb.addWorksheet(sheetName, { views: [{ state: 'frozen', ySplit: 1 }] });
   ws.columns = [
     { header: 'ID', key: 'id', width: 12 },
@@ -50,7 +50,7 @@ function addCaseSheet(wb, sheetName, data) {
     { header: 'Duration (ms)', key: 'durationMs', width: 15 },
     { header: 'Error / Note', key: 'detail', width: 52 },
   ];
-  styleHeaderRow(ws.getRow(1), 'FF1F87BA');
+  styleHeaderRow(ws.getRow(1), headerColor);
 
   const results = data?.results || [];
   for (const r of results) {
@@ -84,22 +84,19 @@ async function updateMasterExcel({ trigger = 'manual' } = {}) {
   const security = readJson('security/security-results.json');
   const load = readJson('load/load-results.json');
 
-  // Preserve previous Run History rows if workbook already exists
   const historyRows = [];
   if (fs.existsSync(MASTER_XLSX_PATH)) {
     try {
       const prevWb = new ExcelJS.Workbook();
       await prevWb.xlsx.readFile(MASTER_XLSX_PATH);
-      const prevSummary = prevWb.getWorksheet('Run History');
-      if (prevSummary) {
-        prevSummary.eachRow((row, rowNumber) => {
-          if (rowNumber > 1) {
-            historyRows.push(row.values.slice(1));
-          }
+      const prevHist = prevWb.getWorksheet('Run History');
+      if (prevHist) {
+        prevHist.eachRow((row, rowNumber) => {
+          if (rowNumber > 1) historyRows.push(row.values.slice(1));
         });
       }
     } catch {
-      // Ignore unreadable prior workbook and regenerate cleanly
+      // Regenerate cleanly if unreadable
     }
   }
 
@@ -109,112 +106,111 @@ async function updateMasterExcel({ trigger = 'manual' } = {}) {
     trigger,
     web ? `${web.passed}/${web.total} (${web.failed} fail)` : 'N/A',
     android ? `${android.passed}/${android.total} (${android.skipped} skip)` : 'N/A',
-    security ? `${security.findings.length} (C:${security.counts.CRITICAL || 0} H:${security.counts.HIGH || 0})` : 'N/A',
-    load ? `${load.overall.totalRequests} req @ ${load.overall.avgRps.toFixed(1)} RPS` : 'N/A',
+    security ? `${security.passed ?? 0}/${security.total ?? 0} (${security.failed ?? 0} fail)` : 'N/A',
+    load ? `${load.passed ?? 0}/${load.total ?? 0} (${load.failed ?? 0} fail)` : 'N/A',
   ]);
+
+  const suites = [
+    { name: 'Appium', data: android },
+    { name: 'Selenium', data: web },
+    { name: 'Load', data: load },
+    { name: 'Security', data: security },
+  ];
+
+  const totalDesigned = suites.reduce((s, x) => s + (x.data?.total ?? 0), 0);
+  const totalPassed = suites.reduce((s, x) => s + (x.data?.passed ?? 0), 0);
+  const totalFailed = suites.reduce((s, x) => s + (x.data?.failed ?? 0), 0);
+  const totalSkipped = suites.reduce((s, x) => s + (x.data?.skipped ?? 0), 0);
+  const totalExecuted = totalPassed + totalFailed;
+  const passRate = totalExecuted > 0 ? ((totalPassed / totalExecuted) * 100).toFixed(2) : '0.00';
 
   const wb = new ExcelJS.Workbook();
   wb.creator = 'FMS Automated QA Suite';
   wb.created = new Date();
   wb.modified = new Date();
 
-  // --- Sheet 1: Summary ---
-  const summaryWs = wb.addWorksheet('Summary', { views: [{ state: 'frozen', ySplit: 3 }] });
-  summaryWs.mergeCells('A1:H1');
+  // --- Sheet 1: Summary (matches GitHub Actions table format) ---
+  const summaryWs = wb.addWorksheet('Summary');
+  summaryWs.mergeCells('A1:F1');
   const titleCell = summaryWs.getCell('A1');
-  titleCell.value = 'Find My Seat (FMS) — Master QA Test Report';
+  titleCell.value = 'Find My Seat — Master Test Report';
   titleCell.font = { bold: true, size: 16, color: { argb: 'FFFFFFFF' } };
   titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0A2540' } };
-  titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+  titleCell.alignment = { vertical: 'middle', indent: 1 };
   summaryWs.getRow(1).height = 34;
 
-  summaryWs.mergeCells('A2:H2');
+  summaryWs.mergeCells('A2:F2');
   const subCell = summaryWs.getCell('A2');
   subCell.value = `Last Updated: ${nowIso}  |  Trigger: ${trigger}`;
   subCell.font = { italic: true, size: 10, color: { argb: 'FF475569' } };
   subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0F8FF' } };
   summaryWs.getRow(2).height = 20;
 
-  const hdr = summaryWs.getRow(3);
-  hdr.values = ['Suite', 'Total', 'Passed', 'Failed', 'Skipped', 'Rate / Metric', 'Duration (s)', 'Last Generated'];
-  styleHeaderRow(hdr, 'FF1F87BA');
+  // Metric / Value table
+  styleHeaderRow(summaryWs.getRow(4), 'FF1F87BA');
+  summaryWs.getRow(4).values = ['Metric', 'Value'];
+  const metrics = [
+    ['Total Unique Designed', totalDesigned],
+    ['Executed', totalExecuted],
+    ['Passed', totalPassed],
+    ['Failed', totalFailed],
+    ['Blocked', 0],
+    ['Skipped', totalSkipped],
+    ['Pass Rate', `${passRate}%`],
+  ];
+  metrics.forEach((m) => {
+    const r = summaryWs.addRow(m);
+    r.eachCell((c) => {
+      c.border = { bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+    });
+  });
+
+  // Suite Breakdown table
+  summaryWs.addRow([]);
+  const sbTitle = summaryWs.addRow(['Suite Breakdown']);
+  sbTitle.getCell(1).font = { bold: true, size: 13, color: { argb: 'FF0A2540' } };
+  const sbHdr = summaryWs.addRow(['Suite', 'Total', 'Passed', 'Failed', 'Blocked', 'Skipped']);
+  styleHeaderRow(sbHdr, 'FF0A2540');
+
+  for (const s of suites) {
+    const r = summaryWs.addRow([
+      s.name,
+      s.data?.total ?? 0,
+      s.data?.passed ?? 0,
+      s.data?.failed ?? 0,
+      0,
+      s.data?.skipped ?? 0,
+    ]);
+    r.eachCell((c) => {
+      c.border = { bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+    });
+  }
 
   summaryWs.columns = [
-    { width: 28 },
-    { width: 12 },
-    { width: 12 },
-    { width: 12 },
-    { width: 12 },
-    { width: 22 },
-    { width: 14 },
     { width: 26 },
+    { width: 14 },
+    { width: 14 },
+    { width: 14 },
+    { width: 14 },
+    { width: 14 },
   ];
 
-  const addSumRow = (arr) => {
-    const r = summaryWs.addRow(arr);
-    r.eachCell((c) => {
-      c.border = {
-        bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
-      };
-      c.alignment = { vertical: 'middle' };
-    });
-    return r;
-  };
+  // --- Sheet 2-5: All 1,600 Test Cases ---
+  addCaseSheet(wb, 'Selenium (400)', web, 'FF1F87BA');
+  addCaseSheet(wb, 'Appium (400)', android, 'FF0D9488');
+  addCaseSheet(wb, 'Security (400)', security, 'FF7F1D1D');
+  addCaseSheet(wb, 'Load (400)', load, 'FF1D4ED8');
 
-  addSumRow([
-    'Web E2E (Selenium)',
-    web?.total ?? 0,
-    web?.passed ?? 0,
-    web?.failed ?? 0,
-    web?.skipped ?? 0,
-    web ? `${web.passRate}% pass` : 'Not run yet',
-    web ? Number((web.durationMs / 1000).toFixed(1)) : 0,
-    web?.generatedAt ?? '-',
-  ]);
-  addSumRow([
-    'Android E2E (Appium)',
-    android?.total ?? 0,
-    android?.passed ?? 0,
-    android?.failed ?? 0,
-    android?.skipped ?? 0,
-    android ? `${android.passRate}% pass (executed)` : 'Not run yet',
-    android ? Number((android.durationMs / 1000).toFixed(1)) : 0,
-    android?.generatedAt ?? '-',
-  ]);
-  addSumRow([
-    'Security / Vulnerability Audit',
-    security?.findings?.length ?? 0,
-    security?.checksRun ?? 0,
-    (security?.counts?.CRITICAL ?? 0) + (security?.counts?.HIGH ?? 0),
-    security?.counts?.MEDIUM ?? 0,
-    security ? `C:${security.counts.CRITICAL || 0} H:${security.counts.HIGH || 0} M:${security.counts.MEDIUM || 0} L:${security.counts.LOW || 0}` : 'Not run yet',
-    0,
-    security?.generatedAt ?? '-',
-  ]);
-  addSumRow([
-    'Load & Performance Test',
-    load?.overall?.totalRequests ?? 0,
-    load ? load.overall.totalRequests - load.overall.totalErrors : 0,
-    load?.overall?.totalErrors ?? 0,
-    0,
-    load ? `${load.overall.avgRps.toFixed(1)} RPS / ${load.overall.errorRate.toFixed(2)}% err` : 'Not run yet',
-    load ? load.scenarios.length * (load.config?.durationSec || 5) : 0,
-    load?.generatedAt ?? '-',
-  ]);
-
-  // --- Sheet 2 & 3: Web E2E & Android E2E ---
-  addCaseSheet(wb, 'Web E2E (400)', web);
-  addCaseSheet(wb, 'Android E2E (400)', android);
-
-  // --- Sheet 4: Security Findings ---
+  // --- Sheet 6: Security Findings Summary ---
   const secWs = wb.addWorksheet('Security Findings', { views: [{ state: 'frozen', ySplit: 1 }] });
   secWs.columns = [
+    { header: 'ID', key: 'id', width: 11 },
     { header: 'Severity', key: 'severity', width: 12 },
     { header: 'Category', key: 'category', width: 26 },
-    { header: 'Target', key: 'target', width: 38 },
+    { header: 'Target', key: 'target', width: 34 },
     { header: 'Title', key: 'title', width: 42 },
-    { header: 'Detail', key: 'detail', width: 48 },
-    { header: 'Remediation', key: 'remediation', width: 48 },
+    { header: 'Detail', key: 'detail', width: 44 },
+    { header: 'Remediation', key: 'remediation', width: 44 },
   ];
   styleHeaderRow(secWs.getRow(1), 'FF7F1D1D');
   for (const f of security?.findings || []) {
@@ -223,15 +219,10 @@ async function updateMasterExcel({ trigger = 'manual' } = {}) {
     const c = statusColors(f.severity);
     sevCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: c.bg } };
     sevCell.font = { bold: true, color: { argb: c.fg } };
-    sevCell.alignment = { horizontal: 'center', vertical: 'middle' };
   }
-  secWs.autoFilter = {
-    from: { row: 1, column: 1 },
-    to: { row: Math.max(1, (security?.findings?.length || 0) + 1), column: 6 },
-  };
 
-  // --- Sheet 5: Load Test ---
-  const loadWs = wb.addWorksheet('Load Test', { views: [{ state: 'frozen', ySplit: 1 }] });
+  // --- Sheet 7: Load Scenarios ---
+  const loadWs = wb.addWorksheet('Load Scenarios', { views: [{ state: 'frozen', ySplit: 1 }] });
   loadWs.columns = [
     { header: 'Scenario', key: 'name', width: 32 },
     { header: 'URL', key: 'url', width: 46 },
@@ -266,15 +257,15 @@ async function updateMasterExcel({ trigger = 'manual' } = {}) {
     });
   }
 
-  // --- Sheet 6: Run History (persists across runs!) ---
+  // --- Sheet 8: Run History ---
   const histWs = wb.addWorksheet('Run History', { views: [{ state: 'frozen', ySplit: 1 }] });
   histWs.columns = [
     { header: 'Timestamp (UTC)', width: 26 },
     { header: 'Updated By', width: 18 },
-    { header: 'Web E2E', width: 24 },
-    { header: 'Android E2E', width: 26 },
-    { header: 'Security Findings', width: 22 },
-    { header: 'Load Test', width: 26 },
+    { header: 'Selenium', width: 22 },
+    { header: 'Appium', width: 22 },
+    { header: 'Security', width: 22 },
+    { header: 'Load', width: 22 },
   ];
   styleHeaderRow(histWs.getRow(1), 'FF334155');
   for (const hr of historyRows.slice(-100)) {

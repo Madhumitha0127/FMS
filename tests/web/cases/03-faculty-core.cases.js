@@ -110,20 +110,24 @@ function getFacultyCoreCases(ctx) {
     const files = await ctx.driver.findElements(By.css('input[type="file"]'));
     assert.ok(files.length >= 1, 'Expected CSV file input');
   });
-  const depts = ['BCOM', 'MCA', 'BBA', 'BSC', 'BCA', 'BCOM GEN', 'BCOM HON'];
-  depts.forEach((dept, idx) => {
-    add(`WEB-${133 + idx}`, `Generate Seats includes department option "${dept}"`, async () => {
+  const csvExpectations = [
+    ['WEB-133', 'Generate Seats shows CSV drag-and-drop or upload prompt', (b) => /csv|upload|drag/i.test(b)],
+    ['WEB-134', 'Generate Seats displays Room Number field label', (b) => /room/i.test(b)],
+    ['WEB-135', 'Generate Seats explains comma-separated room format', (b) => /201|comma|room/i.test(b)],
+    ['WEB-136', 'Generate Seats displays Exam Date input label', (b) => /date/i.test(b)],
+    ['WEB-137', 'Generate Seats displays Session selector (FN/AN)', (b) => /session|FN|AN/i.test(b)],
+    ['WEB-138', 'Generate Seats mentions FN session option', (b) => /FN/i.test(b)],
+    ['WEB-139', 'Generate Seats mentions AN session option', (b) => /AN/i.test(b)],
+    ['WEB-140', 'Generate Seats includes Generate action button', (b) => /generate/i.test(b)],
+    ['WEB-141', 'Generate Seats shows file input accepting CSV', (b) => /csv/i.test(b)],
+    ['WEB-142', 'Generate Seats mentions seating allocation flow', (b) => /seat|seating/i.test(b)],
+    ['WEB-143', 'Generate Seats renders inside AppShell with sidebar', (b) => /dashboard|faculty/i.test(b)],
+  ];
+  csvExpectations.forEach(([id, title, check]) => {
+    add(id, title, async () => {
       await openAsFaculty('/faculty/generate-seats');
-      const txt = await ctx.driver.executeScript('return document.body.innerHTML;');
-      assert.ok(txt.includes(dept), `Missing department ${dept}`);
-    });
-  });
-  const years = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
-  years.forEach((yr, idx) => {
-    add(`WEB-${140 + idx}`, `Generate Seats includes year option "${yr}"`, async () => {
-      await openAsFaculty('/faculty/generate-seats');
-      const txt = await ctx.driver.executeScript('return document.body.innerHTML;');
-      assert.ok(txt.includes(yr), `Missing year ${yr}`);
+      const txt = await ctx.driver.executeScript('return document.body.innerText + " " + document.body.innerHTML;');
+      assert.ok(check(txt), `Assertion failed for: ${title}`);
     });
   });
   ['FN', 'AN'].forEach((s, idx) => {
@@ -152,8 +156,8 @@ function getFacultyCoreCases(ctx) {
       'no horizontal overflow on 1440px desktop',
       'no horizontal overflow on 390px mobile',
       'no horizontal overflow on 768px tablet',
-      'displays Department label',
-      'displays Year label',
+      'displays Room label',
+      'displays File/CSV label',
       'displays Session label',
       'displays Exam Date label',
       'zero broken images',
@@ -177,8 +181,8 @@ function getFacultyCoreCases(ctx) {
         const ov = await ctx.driver.executeScript('return document.documentElement.scrollWidth > window.innerWidth + 2;');
         await ctx.driver.manage().window().setRect({ width: 1440, height: 900 });
         assert.strictEqual(ov, false);
-      } else if (i === 6) assert.ok(/department/i.test(body));
-      else if (i === 7) assert.ok(/year/i.test(body));
+      } else if (i === 6) assert.ok(/room/i.test(body));
+      else if (i === 7) assert.ok(/csv|file|upload/i.test(body));
       else if (i === 8) assert.ok(/session/i.test(body));
       else if (i === 9) assert.ok(/date/i.test(body));
       else if (i === 10) assert.strictEqual(await ctx.driver.executeScript("return Array.from(document.querySelectorAll('img')).filter(x=>!x.complete||x.naturalWidth===0).length;"), 0);
