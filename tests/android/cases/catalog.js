@@ -331,7 +331,7 @@ function buildAndroidCases(ctx) {
             body: JSON.stringify({}),
             signal: AbortSignal.timeout(5000),
           });
-          assert.ok(res.status < 500, `Unexpected 5xx on ${ep}`);
+          assert.ok(res.status < 500, `Unexpected ${res.status} on ${ep}`);
         }
       },
       false

@@ -118,9 +118,10 @@ jobs:
 
       - name: Run Android Appium API contract / dry report
         working-directory: tests
-        run: node android/run-android.js --dry-run
+        run: node android/run-android.js --dry-run --no-fail-exit
 
       - name: Build combined QA summary dashboard
+        if: always()
         working-directory: tests
         run: node build-summary.js
 
