@@ -198,26 +198,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: |
-            set -x
-            adb devices
-            APK_PATH="$PWD/frontend/app/build/outputs/apk/debug/app-debug.apk"
-            if [ -f "$APK_PATH" ]; then
-              adb install -r "$APK_PATH" || true
-            fi
-            nohup appium --address 127.0.0.1 --port 4723 --relaxed-security > /tmp/appium.log 2>&1 &
-            i=1
-            while [ "$i" -le 30 ]; do
-              if curl -sf http://127.0.0.1:4723/status > /dev/null; then
-                echo "Appium server is ready!"
-                break
-              fi
-              i=$((i + 1))
-              sleep 1
-            done
-            curl -sf http://127.0.0.1:4723/status || cat /tmp/appium.log
-            cd tests
-            node android/run-android.js --allow-offline --no-fail-exit
+          script: bash tests/android/ci-run.sh
 
       - name: Upload Android Appium E2E artifact
         if: always()
