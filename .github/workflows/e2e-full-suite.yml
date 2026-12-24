@@ -136,13 +136,16 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: bash tests/android/ci-run.sh
+      - name: Copy Appium log alongside Android report
+        if: always()
+        run: |
+          mkdir -p tests/reports/android
+          cp /tmp/appium.log tests/reports/android/appium.log || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-e2e-report
-          path: |
-            tests/reports/android/
-            /tmp/appium.log
+          path: tests/reports/android/
 
   security:
     name: security
