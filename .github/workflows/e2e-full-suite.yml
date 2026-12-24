@@ -10,7 +10,7 @@ on:
       run_android_emulator:
         description: 'Boot Android emulator and execute all 400 Appium UI tests'
         type: boolean
-        default: false
+        default: true
       load_concurrency:
         description: 'Concurrent virtual users for load test'
         type: string
@@ -156,7 +156,8 @@ jobs:
   android-appium:
     name: Android E2E (400 Appium Tests on Emulator)
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_android_emulator == 'true'
+    timeout-minutes: 45
+    if: github.event_name != 'workflow_dispatch' || github.event.inputs.run_android_emulator != 'false'
 
     steps:
       - name: Checkout repository
