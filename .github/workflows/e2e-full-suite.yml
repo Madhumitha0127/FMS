@@ -146,6 +146,13 @@ jobs:
           name: load-test-report
           path: tests/reports/load/
 
+      - name: Upload Master Excel Report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fms-master-excel-report
+          path: tests/reports/FMS-Master-Test-Report.xlsx
+
       - name: Upload Combined Summary artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -207,4 +214,5 @@ jobs:
           name: android-e2e-report
           path: |
             tests/reports/android/
+            tests/reports/FMS-Master-Test-Report.xlsx
             /tmp/appium.log

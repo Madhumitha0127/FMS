@@ -3,6 +3,7 @@ const config = require('../config');
 const { createAndroidDriver, isAppiumReachable } = require('./driver');
 const { buildAndroidCases } = require('./cases/catalog');
 const { writeSuiteReport } = require('../reporters/html-reporter');
+const { updateMasterExcel } = require('../reporters/master-excel');
 
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
@@ -101,6 +102,9 @@ async function main() {
   console.log(`\n[ANDROID E2E] DONE in ${((Date.now() - startAll) / 1000).toFixed(1)}s`);
   console.log(`[ANDROID E2E] Total=${summary.total} PASS=${summary.passed} FAIL=${summary.failed} SKIPPED=${summary.skipped}`);
   console.log(`[ANDROID E2E] Reports: ${htmlPath}\n              ${jsonPath}\n              ${csvPath}`);
+
+  const xlsxPath = await updateMasterExcel({ trigger: driver ? 'android-e2e' : 'android-dry-run' });
+  console.log(`[ANDROID E2E] Master Excel updated: ${xlsxPath}`);
 
   if (summary.failed > 0 && !process.argv.includes('--no-fail-exit')) {
     process.exitCode = 1;

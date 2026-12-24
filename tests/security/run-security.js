@@ -3,6 +3,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 const config = require('../config');
 const { escapeHtml } = require('../reporters/html-reporter');
+const { updateMasterExcel } = require('../reporters/master-excel');
 
 function walkFiles(dir, exts, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -231,6 +232,9 @@ async function run() {
 
   console.log(`[SECURITY] DONE: ${findings.length} findings (CRIT=${counts.CRITICAL} HIGH=${counts.HIGH} MED=${counts.MEDIUM} LOW=${counts.LOW} INFO=${counts.INFO})`);
   console.log(`[SECURITY] Reports: ${htmlPath}\n           ${jsonPath}`);
+
+  const xlsxPath = await updateMasterExcel({ trigger: 'security-audit' });
+  console.log(`[SECURITY] Master Excel updated: ${xlsxPath}`);
 }
 
 run().catch((err) => {

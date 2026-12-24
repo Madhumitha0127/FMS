@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const config = require('../config');
 const { escapeHtml, escapeCsv } = require('../reporters/html-reporter');
+const { updateMasterExcel } = require('../reporters/master-excel');
 
 function percentile(sorted, p) {
   if (!sorted.length) return 0;
@@ -180,6 +181,9 @@ async function main() {
   const htmlPath = path.join(outDir, 'load-report.html');
   fs.writeFileSync(htmlPath, html, 'utf8');
   console.log(`[LOAD TEST] Reports: ${htmlPath}\n            ${jsonPath}\n            ${csvPath}`);
+
+  const xlsxPath = await updateMasterExcel({ trigger: 'load-test' });
+  console.log(`[LOAD TEST] Master Excel updated: ${xlsxPath}`);
 }
 
 main().catch((err) => {

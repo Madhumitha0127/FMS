@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { REPORTS_DIR } = require('./config');
 const { escapeHtml } = require('./reporters/html-reporter');
+const { updateMasterExcel } = require('./reporters/master-excel');
 
 function readJson(relPath) {
   const full = path.join(REPORTS_DIR, relPath);
@@ -83,3 +84,7 @@ fs.mkdirSync(REPORTS_DIR, { recursive: true });
 const outPath = path.join(REPORTS_DIR, 'summary.html');
 fs.writeFileSync(outPath, html, 'utf8');
 console.log(`Combined summary written to: ${outPath}`);
+
+updateMasterExcel({ trigger: 'summary-build' })
+  .then((xlsxPath) => console.log(`Master Excel report updated: ${xlsxPath}`))
+  .catch((err) => console.error('Failed to update Master Excel report:', err));

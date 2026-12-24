@@ -2,6 +2,7 @@ const path = require('path');
 const config = require('../config');
 const { createWebDriver } = require('./driver');
 const { writeSuiteReport } = require('../reporters/html-reporter');
+const { updateMasterExcel } = require('../reporters/master-excel');
 const { getOnboardingCases } = require('./cases/01-onboarding.cases');
 const { getAuthCases } = require('./cases/02-auth.cases');
 const { getFacultyCoreCases } = require('./cases/03-faculty-core.cases');
@@ -70,6 +71,9 @@ async function main() {
   console.log(`\n[WEB E2E] DONE in ${((Date.now() - startAll) / 1000).toFixed(1)}s`);
   console.log(`[WEB E2E] Total=${summary.total} PASS=${summary.passed} FAIL=${summary.failed} SKIPPED=${summary.skipped} (${summary.passRate}%)`);
   console.log(`[WEB E2E] Reports: ${htmlPath}\n          ${jsonPath}\n          ${csvPath}`);
+
+  const xlsxPath = await updateMasterExcel({ trigger: 'web-e2e' });
+  console.log(`[WEB E2E] Master Excel updated: ${xlsxPath}`);
 
   if (summary.failed > 0 && !process.argv.includes('--no-fail-exit')) {
     process.exitCode = 1;
