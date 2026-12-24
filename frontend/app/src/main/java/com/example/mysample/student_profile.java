@@ -30,7 +30,7 @@ public class student_profile extends AppCompatActivity {
 
     private static final String TAG = "StudentProfile";
     private static final String PREFS_NAME = "StudentPrefs";
-    private static final String API_BASE_URL = "http://10.91.131.146/findseat1/findseat/";
+    private static final String API_BASE_URL = "http://10.41.253.146/findseat1/findseat/";
 
     private EditText profileName, profileEmail, profileDept;
     private TextView profileRoll, profileYear, editBtn;

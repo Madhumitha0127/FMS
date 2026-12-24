@@ -10,7 +10,7 @@ import com.google.gson.GsonBuilder;
 public class ApiClient {
 
     // ✅ BASE URL must stop at project folder
-    public static final String BASE_URL = "http://10.91.131.146/findseat1/findseat/api/";
+    public static final String BASE_URL = "http://10.41.253.146/findseat1/findseat/api/";
     private static Retrofit retrofit;
 
     public static Retrofit getClient() {
